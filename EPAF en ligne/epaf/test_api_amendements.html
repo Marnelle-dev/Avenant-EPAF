@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test API Amendements - Après Corrections</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 10px; }
+        .btn { padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; background: #007bff; color: white; }
+        .btn:hover { background: #0056b3; }
+        .result { margin: 10px 0; padding: 10px; background: #f8f9fa; border-radius: 5px; white-space: pre-wrap; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .loading { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Test API Amendements - Après Corrections</h1>
+        
+        <div class="test-section">
+            <h3>Test 1: Récupération des amendements</h3>
+            <p>Test de l'endpoint GET /api/amendements</p>
+            <button class="btn" onclick="testGetAmendements()">Tester GET /amendements</button>
+            <div id="result1" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test 2: Recherche de contrat</h3>
+            <p>Test de l'endpoint GET /api/contrats/recherche/{noPolice}</p>
+            <input type="text" id="policeInput" placeholder="Numéro de police (ex: POL001)" style="padding: 8px; margin: 5px; width: 200px;">
+            <button class="btn" onclick="testRechercheContrat()">Tester recherche contrat</button>
+            <div id="result2" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test 3: Création d'amendement</h3>
+            <p>Test de l'endpoint POST /api/amendements</p>
+            <button class="btn" onclick="testCreateAmendement()">Tester création amendement</button>
+            <div id="result3" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>Test 4: Vérification de la base de données</h3>
+            <p>Vérification des colonnes de la table amendements</p>
+            <button class="btn" onclick="checkDatabaseStructure()">Vérifier structure DB</button>
+            <div id="result4" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000/api';
+
+        async function testGetAmendements() {
+            const resultDiv = document.getElementById('result1');
+            resultDiv.className = 'result loading';
+            resultDiv.textContent = 'Chargement...';
+
+            try {
+                const response = await fetch(`${API_BASE}/amendements`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + getToken()
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Succès! ${data.data ? data.data.length : 0} amendements trouvés.\n\nRéponse complète:\n${JSON.stringify(data, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Erreur ${response.status}: ${data.message || 'Erreur inconnue'}\n\nDétails:\n${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Erreur de connexion: ${error.message}`;
+            }
+        }
+
+        async function testRechercheContrat() {
+            const policeInput = document.getElementById('policeInput');
+            const noPolice = policeInput.value.trim();
+            
+            if (!noPolice) {
+                alert('Veuillez entrer un numéro de police');
+                return;
+            }
+
+            const resultDiv = document.getElementById('result2');
+            resultDiv.className = 'result loading';
+            resultDiv.textContent = 'Recherche en cours...';
+
+            try {
+                const response = await fetch(`${API_BASE}/contrats/recherche/${noPolice}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + getToken()
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Contrat trouvé!\n\nDétails:\n${JSON.stringify(data, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Erreur ${response.status}: ${data.message || 'Contrat non trouvé'}\n\nDétails:\n${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Erreur de connexion: ${error.message}`;
+            }
+        }
+
+        async function testCreateAmendement() {
+            const resultDiv = document.getElementById('result3');
+            resultDiv.className = 'result loading';
+            resultDiv.textContent = 'Création en cours...';
+
+            try {
+                const amendementData = {
+                    NoPolice: 'TEST001',
+                    motif: 'Test de création d\'amendement',
+                    NIU: '123456789',
+                    partenaire: '2',
+                    Designation: 'Marchandise de test',
+                    Nature: 'Test',
+                    Conditionnement: 'Carton',
+                    ValeurDevise: '100000',
+                    Unite: 'XAF',
+                    poids: '100',
+                    Marque: 'Test Brand',
+                    DescriptionConditionnement: 'Description de test',
+                    garantie_id: '1',
+                    DateDebut: '2025-01-01',
+                    DateFin: '2025-12-31'
+                };
+
+                const response = await fetch(`${API_BASE}/amendements`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + getToken()
+                    },
+                    body: JSON.stringify(amendementData)
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.className = 'result success';
+                    resultDiv.textContent = `✅ Amendement créé avec succès!\n\nDétails:\n${JSON.stringify(data, null, 2)}`;
+                } else {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = `❌ Erreur ${response.status}: ${data.message || 'Erreur lors de la création'}\n\nDétails:\n${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `❌ Erreur de connexion: ${error.message}`;
+            }
+        }
+
+        function checkDatabaseStructure() {
+            const resultDiv = document.getElementById('result4');
+            resultDiv.className = 'result';
+            resultDiv.textContent = `📋 Structure attendue de la table amendements (selon la migration):
+
+Colonnes principales:
+- id (clé primaire)
+- NoPolice (numéro de police)
+- NoAmendement (numéro unique)
+- NIU (NIU de l'assuré)
+- AssureNom (nom de l'assuré)
+- motif
+- statut_id
+- user_id
+- partenaire_id
+- garantie_id
+- DateDebut, DateFin
+- Designation, Nature, Conditionnement
+- ValeurDevise, Unite, poids, Marque
+
+⚠️ Colonnes qui ont été corrigées:
+- ❌ assure_id → ✅ NIU
+- ❌ NomAssure → ✅ AssureNom
+
+Le contrôleur a été corrigé pour utiliser les bonnes colonnes.`;
+        }
+
+        function getToken() {
+            // Pour les tests, vous devrez fournir un token valide
+            // ou modifier cette fonction selon votre système d'authentification
+            return localStorage.getItem('auth_token') || 'your_token_here';
+        }
+
+        // Instructions pour l'utilisateur
+        document.addEventListener('DOMContentLoaded', function() {
+            const instructions = document.createElement('div');
+            instructions.className = 'test-section';
+            instructions.innerHTML = `
+                <h3>📋 Instructions pour les tests</h3>
+                <p><strong>Important:</strong> Avant de tester, assurez-vous que :</p>
+                <ul>
+                    <li>Votre API Laravel est démarrée sur http://127.0.0.1:8000</li>
+                    <li>Vous avez un token d'authentification valide</li>
+                    <li>La base de données est accessible</li>
+                    <li>Les migrations ont été exécutées</li>
+                </ul>
+                <p><strong>Pour obtenir un token:</strong> Connectez-vous via votre interface d'authentification</p>
+                <p><strong>Note:</strong> Les tests nécessitent une authentification valide</p>
+            `;
+            document.querySelector('.container').insertBefore(instructions, document.querySelector('.test-section'));
+        });
+    </script>
+</body>
+</html> 

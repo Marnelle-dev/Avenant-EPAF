@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 Test API Simple - Authentification</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f8f9fa; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; background: white; }
+        .success { border-left: 4px solid #28a745; }
+        .error { border-left: 4px solid #dc3545; }
+        .warning { border-left: 4px solid #ffc107; }
+        button { padding: 12px 20px; margin: 8px; cursor: pointer; border: none; border-radius: 5px; font-size: 14px; }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-success { background-color: #28a745; color: white; }
+        .result { margin: 15px 0; padding: 15px; background-color: #f8f9fa; border-radius: 5px; }
+        .result.success { background-color: #d4edda; border-left: 4px solid #28a745; }
+        .result.error { background-color: #f8d7da; border-left: 4px solid #dc3545; }
+        input { padding: 10px; margin: 8px; width: 300px; border: 1px solid #ddd; border-radius: 5px; }
+        .code { background-color: #e9ecef; padding: 10px; border-radius: 3px; font-family: monospace; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test API Simple - Authentification</h1>
+        
+        <div class="test-section">
+            <h3>🔑 Configuration de l'authentification</h3>
+            <p>Entrez votre token d'authentification pour tester l'API :</p>
+            <input type="text" id="authToken" placeholder="Token Bearer (ex: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...)" style="width: 100%;">
+            <p><small>Vous pouvez récupérer ce token depuis la console du navigateur ou depuis le localStorage</small></p>
+        </div>
+
+        <div class="test-section">
+            <h3>🏥 Test 1: Santé de l'API (sans auth)</h3>
+            <p>Teste l'endpoint de santé qui ne nécessite pas d'authentification.</p>
+            <button onclick="testHealth()" class="btn-primary">Tester la santé de l'API</button>
+            <div id="resultHealth" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🛡️ Test 2: Garanties (avec auth)</h3>
+            <p>Teste l'endpoint des garanties qui nécessite une authentification.</p>
+            <button onclick="testGaranties()" class="btn-success">Tester les garanties</button>
+            <div id="resultGaranties" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🤝 Test 3: Partenaires (avec auth)</h3>
+            <p>Teste l'endpoint des partenaires qui nécessite une authentification.</p>
+            <button onclick="testPartenaires()" class="btn-success">Tester les partenaires</button>
+            <div id="resultPartenaires" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📋 Test 4: Recherche de contrat (avec auth)</h3>
+            <p>Teste la recherche de contrat avec relations.</p>
+            <input type="text" id="noPolice" placeholder="Numéro de police (ex: POL001)" value="POL001">
+            <button onclick="testContrat()" class="btn-primary">Tester la recherche de contrat</button>
+            <div id="resultContrat" class="result"></div>
+        </div>
+
+        <div class="test-section warning">
+            <h3>⚠️ Instructions pour récupérer le token</h3>
+            <ol>
+                <li><strong>Ouvrez votre application Vue.js</strong></li>
+                <li><strong>Ouvrez les outils de développement</strong> (F12)</li>
+                <li><strong>Allez dans l'onglet Application/Storage</strong></li>
+                <li><strong>Cherchez dans localStorage</strong> une clé contenant "token" ou "auth"</li>
+                <li><strong>Copiez la valeur</strong> et collez-la dans le champ ci-dessus</li>
+                <li><strong>Alternativement</strong>, regardez dans la console pour voir les requêtes API</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000/api';
+        
+        function getAuthHeaders() {
+            const token = document.getElementById('authToken').value;
+            if (!token) {
+                return {};
+            }
+            return {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            };
+        }
+
+        function displayResult(elementId, content, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = content;
+            element.className = `result ${type}`;
+        }
+
+        async function testHealth() {
+            try {
+                displayResult('resultHealth', '🔄 Test en cours...', 'warning');
+                
+                const response = await fetch(`${API_BASE}/test/health`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResult('resultHealth', `
+                        <span style="color: green;">✅ SUCCÈS</span>
+                        <h4>API accessible</h4>
+                        <p><strong>Message:</strong> ${data.message}</p>
+                        <p><strong>Timestamp:</strong> ${data.timestamp}</p>
+                        <div class="code">Endpoint: ${API_BASE}/test/health</div>
+                    `, 'success');
+                } else {
+                    displayResult('resultHealth', `
+                        <span style="color: red;">❌ ÉCHEC</span>
+                        <h4>API en erreur</h4>
+                        <p><strong>Message:</strong> ${data.message}</p>
+                    `, 'error');
+                }
+            } catch (error) {
+                displayResult('resultHealth', `
+                    <span style="color: red;">❌ ERREUR</span>
+                    <h4>Impossible de contacter l'API</h4>
+                    <p><strong>Erreur:</strong> ${error.message}</p>
+                    <p><strong>Vérifiez que :</strong></p>
+                    <ul>
+                        <li>L'API Laravel est démarrée sur http://127.0.0.1:8000</li>
+                        <li>Le serveur répond aux requêtes HTTP</li>
+                    </ul>
+                `, 'error');
+            }
+        }
+
+        async function testGaranties() {
+            const token = document.getElementById('authToken').value;
+            if (!token) {
+                displayResult('resultGaranties', `
+                    <span style="color: red;">❌ ERREUR</span>
+                    <h4>Token manquant</h4>
+                    <p>Veuillez d'abord saisir un token d'authentification.</p>
+                `, 'error');
+                return;
+            }
+
+            try {
+                displayResult('resultGaranties', '🔄 Test des garanties...', 'warning');
+                
+                const response = await fetch(`${API_BASE}/garanties`, {
+                    headers: getAuthHeaders()
+                });
+                
+                if (response.status === 401) {
+                    displayResult('resultGaranties', `
+                        <span style="color: red;">❌ ERREUR 401</span>
+                        <h4>Non autorisé</h4>
+                        <p>Le token d'authentification est invalide ou expiré.</p>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                    `, 'error');
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                if (data.data && data.data.length > 0) {
+                    displayResult('resultGaranties', `
+                        <span style="color: green;">✅ SUCCÈS</span>
+                        <h4>Garanties récupérées</h4>
+                        <p><strong>Nombre:</strong> ${data.data.length}</p>
+                        <p><strong>Première garantie:</strong> ${data.data[0].NomGarantie} (ID: ${data.data[0].id})</p>
+                        <div class="code">Endpoint: ${API_BASE}/garanties</div>
+                    `, 'success');
+                } else {
+                    displayResult('resultGaranties', `
+                        <span style="color: orange;">⚠️ ATTENTION</span>
+                        <h4>Aucune garantie trouvée</h4>
+                        <p>L'API répond mais aucune garantie n'est retournée.</p>
+                        <p><strong>Réponse:</strong></p>
+                        <div class="code">${JSON.stringify(data, null, 2)}</div>
+                    `, 'warning');
+                }
+            } catch (error) {
+                displayResult('resultGaranties', `
+                    <span style="color: red;">❌ ERREUR</span>
+                    <h4>Erreur lors de l'accès aux garanties</h4>
+                    <p><strong>Erreur:</strong> ${error.message}</p>
+                `, 'error');
+            }
+        }
+
+        async function testPartenaires() {
+            const token = document.getElementById('authToken').value;
+            if (!token) {
+                displayResult('resultPartenaires', `
+                    <span style="color: red;">❌ ERREUR</span>
+                    <h4>Token manquant</h4>
+                    <p>Veuillez d'abord saisir un token d'authentification.</p>
+                `, 'error');
+                return;
+            }
+
+            try {
+                displayResult('resultPartenaires', '🔄 Test des partenaires...', 'warning');
+                
+                const response = await fetch(`${API_BASE}/partenaires`, {
+                    headers: getAuthHeaders()
+                });
+                
+                if (response.status === 401) {
+                    displayResult('resultPartenaires', `
+                        <span style="color: red;">❌ ERREUR 401</span>
+                        <h4>Non autorisé</h4>
+                        <p>Le token d'authentification est invalide ou expiré.</p>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                    `, 'error');
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                if (data.data && data.data.length > 0) {
+                    displayResult('resultPartenaires', `
+                        <span style="color: green;">✅ SUCCÈS</span>
+                        <h4>Partenaires récupérés</h4>
+                        <p><strong>Nombre:</strong> ${data.data.length}</p>
+                        <p><strong>Premier partenaire:</strong> ${data.data[0].NomPartenaire} (ID: ${data.data[0].id})</p>
+                        <div class="code">Endpoint: ${API_BASE}/partenaires</div>
+                    `, 'success');
+                } else {
+                    displayResult('resultPartenaires', `
+                        <span style="color: orange;">⚠️ ATTENTION</span>
+                        <h4>Aucun partenaire trouvé</h4>
+                        <p>L'API répond mais aucun partenaire n'est retourné.</p>
+                        <p><strong>Réponse:</strong></p>
+                        <div class="code">${JSON.stringify(data, null, 2)}</div>
+                    `, 'warning');
+                }
+            } catch (error) {
+                displayResult('resultPartenaires', `
+                    <span style="color: red;">❌ ERREUR</span>
+                    <h4>Erreur lors de l'accès aux partenaires</h4>
+                    <p><strong>Erreur:</strong> ${error.message}</p>
+                `, 'error');
+            }
+        }
+
+        async function testContrat() {
+            const token = document.getElementById('authToken').value;
+            if (!token) {
+                displayResult('resultContrat', `
+                    <span style="color: red;">❌ ERREUR</span>
+                    <h4>Token manquant</h4>
+                    <p>Veuillez d'abord saisir un token d'authentification.</p>
+                `, 'error');
+                return;
+            }
+
+            const noPolice = document.getElementById('noPolice').value;
+            if (!noPolice) {
+                alert('Veuillez saisir un numéro de police');
+                return;
+            }
+
+            try {
+                displayResult('resultContrat', '🔄 Test de la recherche de contrat...', 'warning');
+                
+                const response = await fetch(`${API_BASE}/amendements/rechercher-contrat/${noPolice}`, {
+                    headers: getAuthHeaders()
+                });
+                
+                if (response.status === 401) {
+                    displayResult('resultContrat', `
+                        <span style="color: red;">❌ ERREUR 401</span>
+                        <h4>Non autorisé</h4>
+                        <p>Le token d'authentification est invalide ou expiré.</p>
+                    `, 'error');
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResult('resultContrat', `
+                        <span style="color: green;">✅ SUCCÈS</span>
+                        <h4>Contrat trouvé</h4>
+                        <p><strong>Numéro de police:</strong> ${data.contrat.NoPolice}</p>
+                        <p><strong>Assuré:</strong> ${data.contrat.NomAssure}</p>
+                        <p><strong>Partenaire:</strong> ${data.contrat.partenaire ? data.contrat.partenaire.nomPartenaire : 'Non défini'}</p>
+                        <p><strong>Garantie:</strong> ${data.contrat.garantie ? data.contrat.garantie.nomGarantie : 'Non définie'}</p>
+                        <p><strong>Marchandises:</strong> ${data.contrat.marchandises ? data.contrat.marchandises.length : 0}</p>
+                        <div class="code">Endpoint: ${API_BASE}/amendements/rechercher-contrat/${noPolice}</div>
+                    `, 'success');
+                } else {
+                    displayResult('resultContrat', `
+                        <span style="color: orange;">⚠️ ATTENTION</span>
+                        <h4>Contrat non trouvé</h4>
+                        <p><strong>Message:</strong> ${data.message}</p>
+                        <p><strong>Numéro de police testé:</strong> ${noPolice}</p>
+                    `, 'warning');
+                }
+            } catch (error) {
+                displayResult('resultContrat', `
+                    <span style="color: red;">❌ ERREUR</span>
+                    <h4>Erreur lors de la recherche</h4>
+                    <p><strong>Erreur:</strong> ${error.message}</p>
+                `, 'error');
+            }
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🧪 Test API Simple chargé');
+            console.log('📋 Entrez votre token d\'authentification pour tester l\'API');
+        });
+    </script>
+</body>
+</html> 

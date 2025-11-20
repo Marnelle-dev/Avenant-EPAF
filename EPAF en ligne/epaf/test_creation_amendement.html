@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Création Amendement</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+        input, textarea, select { width: 100%; padding: 8px; margin: 5px 0; border: 1px solid #ddd; border-radius: 3px; }
+        label { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Création Amendement</h1>
+    
+    <div class="test-section">
+        <h3>1. Test Recherche Contrat</h3>
+        <label>Numéro de police:</label>
+        <input type="text" id="noPolice" placeholder="Ex: POL001" value="POL001">
+        <button onclick="rechercherContrat()">Rechercher Contrat</button>
+        <div id="resultContrat"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>2. Test Création Amendement</h3>
+        <form id="formAmendement">
+            <label>Numéro de police:</label>
+            <input type="text" id="NoPolice" required>
+            
+            <label>Motif:</label>
+            <textarea id="motif" rows="3" placeholder="Motif de l'amendement" required></textarea>
+            
+            <label>NIU:</label>
+            <input type="text" id="NIU" required>
+            
+            <label>Partenaire ID:</label>
+            <input type="number" id="partenaire_id" required>
+            
+            <label>Désignation:</label>
+            <input type="text" id="Designation" required>
+            
+            <label>Nature:</label>
+            <input type="text" id="Nature" required>
+            
+            <label>Conditionnement:</label>
+            <input type="text" id="Conditionnement" required>
+            
+            <label>Valeur en devise:</label>
+            <input type="number" id="ValeurDevise" step="0.01" required>
+            
+            <label>Unité:</label>
+            <select id="Unite" required>
+                <option value="">Sélectionnez...</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="XAF">XAF</option>
+            </select>
+            
+            <label>Poids (kg):</label>
+            <input type="number" id="poids" step="0.01" required>
+            
+            <label>Marque:</label>
+            <input type="text" id="Marque" required>
+            
+            <label>Description conditionnement:</label>
+            <textarea id="DescriptionConditionnement" rows="2" required></textarea>
+            
+            <label>Garantie ID:</label>
+            <input type="number" id="garantie_id" required>
+            
+            <label>Date début:</label>
+            <input type="date" id="DateDebut" required>
+            
+            <label>Date fin:</label>
+            <input type="date" id="DateFin" required>
+            
+            <button type="button" onclick="creerAmendement()">Créer l'Amendement</button>
+        </form>
+        <div id="resultCreation"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000';
+        
+        async function rechercherContrat() {
+            const noPolice = document.getElementById('noPolice').value;
+            const resultDiv = document.getElementById('resultContrat');
+            
+            if (!noPolice) {
+                resultDiv.innerHTML = '<div class="error">Veuillez entrer un numéro de police</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<p>🔄 Recherche en cours...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/amendements/rechercher-contrat/${noPolice}`);
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    const contrat = data.contrat;
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h4>✅ Contrat trouvé !</h4>
+                            <p><strong>ID:</strong> ${contrat.id}</p>
+                            <p><strong>Police:</strong> ${contrat.NoPolice}</p>
+                            <p><strong>Assuré:</strong> ${contrat.NomAssure}</p>
+                            <p><strong>Partenaire:</strong> ${contrat.partenaire ? contrat.partenaire.NomPartenaire : 'N/A'}</p>
+                            <p><strong>Garantie:</strong> ${contrat.garantie ? contrat.garantie.NomGarantie : 'N/A'}</p>
+                            <p><strong>Date début:</strong> ${contrat.DateDebut}</p>
+                            <p><strong>Date fin:</strong> ${contrat.DateFin}</p>
+                            <p><strong>Valeur assurance:</strong> ${contrat.ValeurAssurance}</p>
+                            <hr>
+                            <h5>Pré-remplir le formulaire:</h5>
+                            <button onclick="prefillForm('${contrat.NoPolice}', '${contrat.NIUAssure}', ${contrat.partenaire ? contrat.partenaire.id : contrat.partenaire_id}, '${contrat.marchandises && contrat.marchandises.length > 0 ? contrat.marchandises[0].Designation : ''}', '${contrat.marchandises && contrat.marchandises.length > 0 ? contrat.marchandises[0].Nature : ''}', '${contrat.marchandises && contrat.marchandises.length > 0 ? contrat.marchandises[0].Conditionnement : ''}', ${contrat.marchandises && contrat.marchandises.length > 0 ? contrat.marchandises[0].ValeurDevise : contrat.ValeurAssurance}, '${contrat.marchandises && contrat.marchandises.length > 0 ? contrat.marchandises[0].Unite : 'XAF'}', ${contrat.marchandises && contrat.marchandises.length > 0 ? contrat.marchandises[0].poids : ''}, '${contrat.marchandises && contrat.marchandises.length > 0 ? contrat.marchandises[0].Marque : ''}', '${contrat.marchandises && contrat.marchandises.length > 0 ? contrat.marchandises[0].DescriptionConditionnement : ''}', ${contrat.garantie ? contrat.garantie.id : contrat.garantie_id}, '${contrat.DateDebut}', '${contrat.DateFin}')">Pré-remplir</button>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h4>❌ Contrat non trouvé</h4>
+                            <p>${data.message || 'Erreur lors de la recherche'}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h4>❌ Erreur de connexion</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function prefillForm(noPolice, niu, partenaireId, designation, nature, conditionnement, valeurDevise, unite, poids, marque, descriptionConditionnement, garantieId, dateDebut, dateFin) {
+            document.getElementById('NoPolice').value = noPolice;
+            document.getElementById('NIU').value = niu;
+            document.getElementById('partenaire_id').value = partenaireId;
+            document.getElementById('Designation').value = designation;
+            document.getElementById('Nature').value = nature;
+            document.getElementById('Conditionnement').value = conditionnement;
+            document.getElementById('ValeurDevise').value = valeurDevise;
+            document.getElementById('Unite').value = unite;
+            document.getElementById('poids').value = poids;
+            document.getElementById('Marque').value = marque;
+            document.getElementById('DescriptionConditionnement').value = descriptionConditionnement;
+            document.getElementById('garantie_id').value = garantieId;
+            document.getElementById('DateDebut').value = dateDebut;
+            document.getElementById('DateFin').value = dateFin;
+            
+            alert('Formulaire pré-rempli !');
+        }
+        
+        async function creerAmendement() {
+            const form = document.getElementById('formAmendement');
+            const formData = new FormData(form);
+            const resultDiv = document.getElementById('resultCreation');
+            
+            // Vérifier que tous les champs sont remplis
+            const requiredFields = ['NoPolice', 'motif', 'NIU', 'partenaire_id', 'Designation', 'Nature', 'Conditionnement', 'ValeurDevise', 'Unite', 'poids', 'Marque', 'DescriptionConditionnement', 'garantie_id', 'DateDebut', 'DateFin'];
+            const missingFields = requiredFields.filter(field => !document.getElementById(field).value);
+            
+            if (missingFields.length > 0) {
+                resultDiv.innerHTML = `<div class="error">❌ Champs manquants: ${missingFields.join(', ')}</div>`;
+                return;
+            }
+            
+            // Préparer les données
+            const amendementData = {
+                NoPolice: document.getElementById('NoPolice').value,
+                motif: document.getElementById('motif').value,
+                NIU: document.getElementById('NIU').value,
+                partenaire_id: parseInt(document.getElementById('partenaire_id').value),
+                Designation: document.getElementById('Designation').value,
+                Nature: document.getElementById('Nature').value,
+                Conditionnement: document.getElementById('Conditionnement').value,
+                ValeurDevise: parseFloat(document.getElementById('ValeurDevise').value),
+                Unite: document.getElementById('Unite').value,
+                poids: parseFloat(document.getElementById('poids').value),
+                Marque: document.getElementById('Marque').value,
+                DescriptionConditionnement: document.getElementById('DescriptionConditionnement').value,
+                garantie_id: parseInt(document.getElementById('garantie_id').value),
+                DateDebut: document.getElementById('DateDebut').value,
+                DateFin: document.getElementById('DateFin').value
+            };
+            
+            resultDiv.innerHTML = '<p>🔄 Création en cours...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/amendements`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(amendementData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h4>✅ Amendement créé avec succès !</h4>
+                            <p><strong>Numéro:</strong> ${data.amendement.NoAmendement}</p>
+                            <p><strong>Statut:</strong> ${data.amendement.statut_id}</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h4>❌ Erreur lors de la création</h4>
+                            <p><strong>Status:</strong> ${response.status}</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h4>❌ Erreur de connexion</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html> 

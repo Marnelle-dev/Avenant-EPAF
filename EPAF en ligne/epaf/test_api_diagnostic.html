@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 Diagnostic API - Garanties et Partenaires</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f8f9fa; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; background: white; }
+        .success { border-left: 4px solid #28a745; }
+        .error { border-left: 4px solid #dc3545; }
+        .warning { border-left: 4px solid #ffc107; }
+        .info { border-left: 4px solid #17a2b8; }
+        button { padding: 12px 20px; margin: 8px; cursor: pointer; border: none; border-radius: 5px; font-size: 14px; }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-success { background-color: #28a745; color: white; }
+        .btn-warning { background-color: #ffc107; color: #212529; }
+        .btn-danger { background-color: #dc3545; color: white; }
+        input { padding: 10px; margin: 8px; width: 250px; border: 1px solid #ddd; border-radius: 5px; }
+        .result { margin: 15px 0; padding: 15px; background-color: #f8f9fa; border-radius: 5px; border-left: 4px solid #6c757d; }
+        .result.success { border-left-color: #28a745; background-color: #d4edda; }
+        .result.error { border-left-color: #dc3545; background-color: #f8d7da; }
+        .result.warning { border-left-color: #ffc107; background-color: #fff3cd; }
+        .code { background-color: #e9ecef; padding: 10px; border-radius: 3px; font-family: monospace; margin: 10px 0; }
+        .status { display: inline-block; padding: 4px 8px; border-radius: 3px; font-size: 12px; font-weight: bold; }
+        .status.success { background-color: #28a745; color: white; }
+        .status.error { background-color: #dc3545; color: white; }
+        .status.warning { background-color: #ffc107; color: #212529; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Diagnostic API - Garanties et Partenaires</h1>
+        
+        <div class="test-section info">
+            <h3>📋 Instructions de diagnostic</h3>
+            <p>Ce fichier de test vous permet de diagnostiquer pourquoi les garanties et partenaires ne se chargent pas dans le frontend.</p>
+            <p><strong>Étapes :</strong></p>
+            <ol>
+                <li>Assurez-vous que l'API Laravel est démarrée sur <code>http://127.0.0.1:8000</code></li>
+                <li>Testez d'abord la santé de l'API</li>
+                <li>Testez le chargement des garanties</li>
+                <li>Testez le chargement des partenaires</li>
+                <li>Testez la recherche de contrat avec relations</li>
+                <li>Vérifiez les logs de la console pour identifier les erreurs</li>
+            </ol>
+        </div>
+
+        <div class="test-section">
+            <h3>🏥 Test 1: Santé de l'API</h3>
+            <p>Vérifie que l'API est accessible et fonctionnelle.</p>
+            <button onclick="testHealth()" class="btn-primary">Tester la santé de l'API</button>
+            <div id="resultHealth" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🛡️ Test 2: Chargement des Garanties</h3>
+            <p>Teste l'endpoint <code>/api/garanties</code> et <code>/api/test/garanties</code></p>
+            <button onclick="testGarantiesAPI()" class="btn-success">Tester l'API garanties</button>
+            <button onclick="testGarantiesTest()" class="btn-warning">Tester l'endpoint de test</button>
+            <div id="resultGaranties" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🤝 Test 3: Chargement des Partenaires</h3>
+            <p>Teste l'endpoint <code>/api/partenaires</code> et <code>/api/test/partenaires</code></p>
+            <button onclick="testPartenairesAPI()" class="btn-success">Tester l'API partenaires</button>
+            <button onclick="testPartenairesTest()" class="btn-warning">Tester l'endpoint de test</button>
+            <div id="resultPartenaires" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📋 Test 4: Recherche de Contrat avec Relations</h3>
+            <p>Teste la recherche de contrat avec toutes ses relations chargées.</p>
+            <input type="text" id="noPoliceTest" placeholder="Numéro de police (ex: POL001)" value="POL001">
+            <button onclick="testContratRelations()" class="btn-primary">Tester les relations du contrat</button>
+            <div id="resultContrat" class="result"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🔧 Test 5: Test des Endpoints Frontend</h3>
+            <p>Teste les mêmes endpoints que le frontend utilise.</p>
+            <button onclick="testFrontendEndpoints()" class="btn-danger">Tester tous les endpoints frontend</button>
+            <div id="resultFrontend" class="result"></div>
+        </div>
+
+        <div class="test-section warning">
+            <h3>⚠️ Problèmes potentiels identifiés</h3>
+            <ul>
+                <li><strong>Authentification :</strong> Les endpoints peuvent nécessiter un token d'authentification</li>
+                <li><strong>Middleware :</strong> Des middlewares peuvent bloquer l'accès</li>
+                <li><strong>CORS :</strong> Problèmes de Cross-Origin Resource Sharing</li>
+                <li><strong>Base de données :</strong> Tables vides ou relations manquantes</li>
+                <li><strong>Permissions :</strong> Droits d'accès insuffisants</li>
+            </ul>
+        </div>
+
+        <div class="test-section info">
+            <h3>📊 Résumé des tests</h3>
+            <div id="summary" class="result">
+                <p>Aucun test effectué pour le moment.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000/api';
+        let testResults = {};
+
+        // Fonction utilitaire pour afficher les résultats
+        function displayResult(elementId, content, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = content;
+            element.className = `result ${type}`;
+        }
+
+        // Test de santé de l'API
+        async function testHealth() {
+            try {
+                displayResult('resultHealth', '🔄 Test en cours...', 'warning');
+                
+                const response = await fetch(`${API_BASE}/test/health`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    testResults.health = { success: true, message: data.message };
+                    displayResult('resultHealth', `
+                        <span class="status success">✅ SUCCÈS</span>
+                        <h4>API fonctionnelle</h4>
+                        <p><strong>Message:</strong> ${data.message}</p>
+                        <p><strong>Timestamp:</strong> ${data.timestamp}</p>
+                        <p><strong>Version:</strong> ${data.version}</p>
+                    `, 'success');
+                } else {
+                    testResults.health = { success: false, message: data.message };
+                    displayResult('resultHealth', `
+                        <span class="status error">❌ ÉCHEC</span>
+                        <h4>API en erreur</h4>
+                        <p><strong>Message:</strong> ${data.message}</p>
+                    `, 'error');
+                }
+            } catch (error) {
+                testResults.health = { success: false, error: error.message };
+                displayResult('resultHealth', `
+                    <span class="status error">❌ ERREUR</span>
+                    <h4>Impossible de contacter l'API</h4>
+                    <p><strong>Erreur:</strong> ${error.message}</p>
+                    <p><strong>Vérifiez que :</strong></p>
+                    <ul>
+                        <li>L'API Laravel est démarrée sur http://127.0.0.1:8000</li>
+                        <li>Le serveur répond aux requêtes HTTP</li>
+                        <li>Aucun pare-feu ne bloque les connexions</li>
+                    </ul>
+                `, 'error');
+            }
+            updateSummary();
+        }
+
+        // Test des garanties via l'API standard
+        async function testGarantiesAPI() {
+            try {
+                displayResult('resultGaranties', '🔄 Test des garanties via API standard...', 'warning');
+                
+                const response = await fetch(`${API_BASE}/garanties`);
+                const data = await response.json();
+                
+                if (data.data && data.data.length > 0) {
+                    testResults.garantiesAPI = { success: true, count: data.data.length };
+                    displayResult('resultGaranties', `
+                        <span class="status success">✅ SUCCÈS</span>
+                        <h4>Garanties récupérées via API standard</h4>
+                        <p><strong>Nombre:</strong> ${data.data.length}</p>
+                        <p><strong>Première garantie:</strong> ${data.data[0].NomGarantie} (ID: ${data.data[0].id})</p>
+                        <div class="code">Endpoint: ${API_BASE}/garanties</div>
+                    `, 'success');
+                } else {
+                    testResults.garantiesAPI = { success: false, message: 'Aucune garantie trouvée' };
+                    displayResult('resultGaranties', `
+                        <span class="status warning">⚠️ ATTENTION</span>
+                        <h4>Aucune garantie trouvée</h4>
+                        <p>L'API répond mais aucune garantie n'est retournée.</p>
+                        <p><strong>Vérifiez :</strong></p>
+                        <ul>
+                            <li>La table <code>garanties</code> contient des données</li>
+                            <li>Les garanties ont <code>Actif = 1</code></li>
+                            <li>Les permissions d'accès sont correctes</li>
+                        </ul>
+                    `, 'warning');
+                }
+            } catch (error) {
+                testResults.garantiesAPI = { success: false, error: error.message };
+                displayResult('resultGaranties', `
+                    <span class="status error">❌ ERREUR</span>
+                    <h4>Erreur lors de l'accès aux garanties</h4>
+                    <p><strong>Erreur:</strong> ${error.message}</p>
+                    <p><strong>Endpoint testé:</strong> ${API_BASE}/garanties</p>
+                `, 'error');
+            }
+            updateSummary();
+        }
+
+        // Test des garanties via l'endpoint de test
+        async function testGarantiesTest() {
+            try {
+                displayResult('resultGaranties', '🔄 Test des garanties via endpoint de test...', 'warning');
+                
+                const response = await fetch(`${API_BASE}/test/garanties`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    testResults.garantiesTest = { success: true, count: data.count };
+                    displayResult('resultGaranties', `
+                        <span class="status success">✅ SUCCÈS</span>
+                        <h4>Garanties récupérées via endpoint de test</h4>
+                        <p><strong>Nombre:</strong> ${data.count}</p>
+                        <p><strong>Première garantie:</strong> ${data.garanties[0].nomGarantie} (ID: ${data.garanties[0].id})</p>
+                        <div class="code">Endpoint: ${API_BASE}/test/garanties</div>
+                    `, 'success');
+                } else {
+                    testResults.garantiesTest = { success: false, message: data.message };
+                    displayResult('resultGaranties', `
+                        <span class="status error">❌ ÉCHEC</span>
+                        <h4>Erreur lors de la récupération des garanties</h4>
+                        <p><strong>Message:</strong> ${data.message}</p>
+                    `, 'error');
+                }
+            } catch (error) {
+                testResults.garantiesTest = { success: false, error: error.message };
+                displayResult('resultGaranties', `
+                    <span class="status error">❌ ERREUR</span>
+                    <h4>Erreur lors de l'accès aux garanties (test)</h4>
+                    <p><strong>Erreur:</strong> ${error.message}</p>
+                    <p><strong>Endpoint testé:</strong> ${API_BASE}/test/garanties</p>
+                `, 'error');
+            }
+            updateSummary();
+        }
+
+        // Test des partenaires via l'API standard
+        async function testPartenairesAPI() {
+            try {
+                displayResult('resultPartenaires', '🔄 Test des partenaires via API standard...', 'warning');
+                
+                const response = await fetch(`${API_BASE}/partenaires`);
+                const data = await response.json();
+                
+                if (data.data && data.data.length > 0) {
+                    testResults.partenairesAPI = { success: true, count: data.data.length };
+                    displayResult('resultPartenaires', `
+                        <span class="status success">✅ SUCCÈS</span>
+                        <h4>Partenaires récupérés via API standard</h4>
+                        <p><strong>Nombre:</strong> ${data.data.length}</p>
+                        <p><strong>Premier partenaire:</strong> ${data.data[0].NomPartenaire} (ID: ${data.data[0].id})</p>
+                        <div class="code">Endpoint: ${API_BASE}/partenaires</div>
+                    `, 'success');
+                } else {
+                    testResults.partenairesAPI = { success: false, message: 'Aucun partenaire trouvé' };
+                    displayResult('resultPartenaires', `
+                        <span class="status warning">⚠️ ATTENTION</span>
+                        <h4>Aucun partenaire trouvé</h4>
+                        <p>L'API répond mais aucun partenaire n'est retourné.</p>
+                        <p><strong>Vérifiez :</strong></p>
+                        <ul>
+                            <li>La table <code>partenaires</code> contient des données</li>
+                            <li>Les partenaires ont <code>statut_id = 1</code></li>
+                            <li>Les permissions d'accès sont correctes</li>
+                        </ul>
+                    `, 'warning');
+                }
+            } catch (error) {
+                testResults.partenairesAPI = { success: false, error: error.message };
+                displayResult('resultPartenaires', `
+                    <span class="status error">❌ ERREUR</span>
+                    <h4>Erreur lors de l'accès aux partenaires</h4>
+                    <p><strong>Erreur:</strong> ${error.message}</p>
+                    <p><strong>Endpoint testé:</strong> ${API_BASE}/partenaires</p>
+                `, 'error');
+            }
+            updateSummary();
+        }
+
+        // Test des partenaires via l'endpoint de test
+        async function testPartenairesTest() {
+            try {
+                displayResult('resultPartenaires', '🔄 Test des partenaires via endpoint de test...', 'warning');
+                
+                const response = await fetch(`${API_BASE}/test/partenaires`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    testResults.partenairesTest = { success: true, count: data.count };
+                    displayResult('resultPartenaires', `
+                        <span class="status success">✅ SUCCÈS</span>
+                        <h4>Partenaires récupérés via endpoint de test</h4>
+                        <p><strong>Nombre:</strong> ${data.count}</p>
+                        <p><strong>Premier partenaire:</strong> ${data.partenaires[0].nomPartenaire} (ID: ${data.partenaires[0].id})</p>
+                        <div class="code">Endpoint: ${API_BASE}/test/partenaires</div>
+                    `, 'success');
+                } else {
+                    testResults.partenairesTest = { success: false, message: data.message };
+                    displayResult('resultPartenaires', `
+                        <span class="status error">❌ ÉCHEC</span>
+                        <h4>Erreur lors de la récupération des partenaires</h4>
+                        <p><strong>Message:</strong> ${data.message}</p>
+                    `, 'error');
+                }
+            } catch (error) {
+                testResults.partenairesTest = { success: false, error: error.message };
+                displayResult('resultPartenaires', `
+                    <span class="status error">❌ ERREUR</span>
+                    <h4>Erreur lors de l'accès aux partenaires (test)</h4>
+                    <p><strong>Erreur:</strong> ${error.message}</p>
+                    <p><strong>Endpoint testé:</strong> ${API_BASE}/test/partenaires</p>
+                `, 'error');
+            }
+            updateSummary();
+        }
+
+        // Test des relations du contrat
+        async function testContratRelations() {
+            const noPolice = document.getElementById('noPoliceTest').value;
+            if (!noPolice) {
+                alert('Veuillez saisir un numéro de police');
+                return;
+            }
+
+            try {
+                displayResult('resultContrat', '🔄 Test des relations du contrat...', 'warning');
+                
+                const response = await fetch(`${API_BASE}/test/contrat-relations/${noPolice}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    testResults.contratRelations = { success: true, contrat: data.contrat };
+                    displayResult('resultContrat', `
+                        <span class="status success">✅ SUCCÈS</span>
+                        <h4>Contrat avec relations récupéré</h4>
+                        <p><strong>Numéro de police:</strong> ${data.contrat.NoPolice}</p>
+                        <p><strong>Assuré:</strong> ${data.contrat.NomAssure}</p>
+                        <p><strong>Partenaire:</strong> ${data.contrat.relations.partenaire ? data.contrat.relations.partenaire.nomPartenaire : 'Non défini'}</p>
+                        <p><strong>Garantie:</strong> ${data.contrat.relations.garantie ? data.contrat.relations.garantie.nomGarantie : 'Non définie'}</p>
+                        <p><strong>Marchandises:</strong> ${data.contrat.relations.marchandises.length}</p>
+                        <div class="code">Endpoint: ${API_BASE}/test/contrat-relations/${noPolice}</div>
+                    `, 'success');
+                } else {
+                    testResults.contratRelations = { success: false, message: data.message };
+                    displayResult('resultContrat', `
+                        <span class="status error">❌ ÉCHEC</span>
+                        <h4>Contrat non trouvé</h4>
+                        <p><strong>Message:</strong> ${data.message}</p>
+                        <p><strong>Numéro de police testé:</strong> ${noPolice}</p>
+                    `, 'error');
+                }
+            } catch (error) {
+                testResults.contratRelations = { success: false, error: error.message };
+                displayResult('resultContrat', `
+                    <span class="status error">❌ ERREUR</span>
+                    <h4>Erreur lors de la recherche du contrat</h4>
+                    <p><strong>Erreur:</strong> ${error.message}</p>
+                    <p><strong>Endpoint testé:</strong> ${API_BASE}/test/contrat-relations/${noPolice}</p>
+                `, 'error');
+            }
+            updateSummary();
+        }
+
+        // Test de tous les endpoints frontend
+        async function testFrontendEndpoints() {
+            displayResult('resultFrontend', '🔄 Test de tous les endpoints frontend...', 'warning');
+            
+            const endpoints = [
+                { name: 'Garanties', url: '/garanties' },
+                { name: 'Partenaires', url: '/partenaires' },
+                { name: 'Contrats', url: '/contrats' }
+            ];
+
+            let results = [];
+            
+            for (const endpoint of endpoints) {
+                try {
+                    const response = await fetch(`${API_BASE}${endpoint.url}`);
+                    const data = await response.json();
+                    
+                    if (data.data && data.data.length > 0) {
+                        results.push(`✅ ${endpoint.name}: ${data.data.length} éléments`);
+                    } else {
+                        results.push(`⚠️ ${endpoint.name}: Aucun élément trouvé`);
+                    }
+                } catch (error) {
+                    results.push(`❌ ${endpoint.name}: ${error.message}`);
+                }
+            }
+
+            testResults.frontendEndpoints = { success: true, results };
+            displayResult('resultFrontend', `
+                <span class="status success">✅ Tests terminés</span>
+                <h4>Résultats des endpoints frontend</h4>
+                <ul>${results.map(r => `<li>${r}</li>`).join('')}</ul>
+            `, 'success');
+            
+            updateSummary();
+        }
+
+        // Mise à jour du résumé
+        function updateSummary() {
+            const summary = document.getElementById('summary');
+            const totalTests = Object.keys(testResults).length;
+            const successfulTests = Object.values(testResults).filter(r => r.success).length;
+            
+            if (totalTests === 0) {
+                summary.innerHTML = '<p>Aucun test effectué pour le moment.</p>';
+                return;
+            }
+
+            const successRate = Math.round((successfulTests / totalTests) * 100);
+            let statusClass = 'success';
+            if (successRate < 50) statusClass = 'error';
+            else if (successRate < 100) statusClass = 'warning';
+
+            summary.innerHTML = `
+                <h4>📊 Résumé des tests</h4>
+                <p><strong>Tests effectués:</strong> ${totalTests}</p>
+                <p><strong>Tests réussis:</strong> ${successfulTests}</p>
+                <p><strong>Taux de succès:</strong> <span class="status ${statusClass}">${successRate}%</span></p>
+                
+                <h5>Détail des tests:</h5>
+                <ul>
+                    ${Object.entries(testResults).map(([test, result]) => {
+                        const status = result.success ? '✅' : '❌';
+                        const message = result.message || result.error || 'Test terminé';
+                        return `<li>${status} <strong>${test}:</strong> ${message}</li>`;
+                    }).join('')}
+                </ul>
+            `;
+        }
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔍 Diagnostic API chargé');
+            console.log('📋 Utilisez ce fichier pour diagnostiquer les problèmes d\'API');
+        });
+    </script>
+</body>
+</html> 

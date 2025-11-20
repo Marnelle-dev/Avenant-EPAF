@@ -1,0 +1,63 @@
+/* FONTS */
+@import url('https://fonts.googleapis.com/css2?family=Cabin:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&amp;display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;display=swap');
+
+/* LAYOUTS */
+#wrapper {
+    padding-top: 50px;
+    padding-bottom: 50px;
+}
+
+#wrapper[data-navbar=transparent] {
+    padding-top: 150px;
+}
+
+@media (min-width: 1400px) {
+    .container {
+        max-width: 90%;
+    }
+}
+
+/* BUTTONS */
+.btn-primary {
+    --bs-btn-bg: #11375C;
+    --bs-btn-border-color: #11375C;
+    --bs-btn-hover-bg: #0a2846;
+    --bs-btn-hover-border-color: #0a2846;
+    --bs-btn-active-bg: #0a2846;
+    --bs-btn-active-border-color: #0a2846;
+    --bs-btn-disabled-bg: #1d4164;
+    --bs-btn-disabled-border-color: #1d4164;
+}
+
+.btn-danger {
+    --bs-btn-bg: #B21212;
+    --bs-btn-border-color: #B21212;
+    --bs-btn-hover-bg: #991010;
+    --bs-btn-hover-border-color: #991010;
+    --bs-btn-active-bg: #991010;
+    --bs-btn-active-border-color: #991010;
+    --bs-btn-disabled-bg: #c72828;
+    --bs-btn-disabled-border-color: #c72828;
+}
+
+.btn-warning {
+    --bs-btn-bg: #FBAF17;
+    --bs-btn-border-color: #FBAF17;
+    --bs-btn-hover-bg: #e9a00f;
+    --bs-btn-hover-border-color: #e9a00f;
+    --bs-btn-active-bg: #e9a00f;
+    --bs-btn-active-border-color: #e9a00f;
+    --bs-btn-disabled-bg: #fdbf43;
+    --bs-btn-disabled-border-color: #fdbf43;
+}
+
+/* -------------------------------------------------------------------------------------------------------------- MOBILE */
+@media (max-width: 767.98px) {
+
+    /* LAYOUTS */
+    #wrapper {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+}

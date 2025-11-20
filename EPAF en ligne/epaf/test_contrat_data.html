@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Données Contrat</title>
+</head>
+<body>
+    <h1>Test des données du contrat</h1>
+    <input type="text" id="police" placeholder="Numéro de police" value="AMC100001190723">
+    <button onclick="testContrat()">Tester</button>
+    <div id="results"></div>
+
+    <script>
+        async function testContrat() {
+            const police = document.getElementById('police').value;
+            const results = document.getElementById('results');
+            results.innerHTML = '<p>Test en cours...</p>';
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/api/contrats/recherche/${police}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    results.innerHTML = `
+                        <h3>✅ Données du contrat trouvé</h3>
+                        <h4>Structure des données :</h4>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                        
+                        <h4>Champs disponibles dans le contrat :</h4>
+                        <ul>
+                            ${Object.keys(data.contrat || {}).map(key => `<li><strong>${key}:</strong> ${data.contrat[key]}</li>`).join('')}
+                        </ul>
+                    `;
+                } else {
+                    results.innerHTML = `
+                        <h3>❌ Erreur</h3>
+                        <p>Status: ${response.status}</p>
+                        <p>Message: ${response.statusText}</p>
+                    `;
+                }
+            } catch (error) {
+                results.innerHTML = `
+                    <h3>❌ Erreur de connexion</h3>
+                    <p>${error.message}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html> 

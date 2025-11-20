@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Frontend Amendements</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        pre { background-color: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Test Frontend Amendements</h1>
+    
+    <div class="test-section">
+        <h3>1. Test de l'API des amendements</h3>
+        <button onclick="testAmendementsAPI()">Tester l'API Amendements</button>
+        <div id="api-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>2. Test de recherche de contrat</h3>
+        <input type="text" id="policeInput" placeholder="Numéro de police" style="padding: 5px; margin-right: 10px;">
+        <button onclick="testRechercheContrat()">Rechercher contrat</button>
+        <div id="contrat-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>3. Test de création d'amendement</h3>
+        <button onclick="testCreateAmendement()">Tester création</button>
+        <div id="create-result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000';
+
+        async function testAmendementsAPI() {
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.innerHTML = '<p>Test en cours...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE}/amendements`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h4>✅ API Amendements fonctionne</h4>
+                            <p>Status: ${response.status}</p>
+                            <p>Nombre d'amendements: ${data.data ? data.data.length : data.length || 0}</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h4>❌ API Amendements échoue</h4>
+                            <p>Status: ${response.status}</p>
+                            <p>Message: ${response.statusText}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h4>❌ Erreur de connexion</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testRechercheContrat() {
+            const policeInput = document.getElementById('policeInput');
+            const noPolice = policeInput.value.trim();
+            
+            if (!noPolice) {
+                alert('Veuillez entrer un numéro de police');
+                return;
+            }
+
+            const resultDiv = document.getElementById('contrat-result');
+            resultDiv.innerHTML = '<p>Recherche en cours...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE}/contrats/recherche/${noPolice}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success && data.data) {
+                        resultDiv.innerHTML = `
+                            <div class="success">
+                                <h4>✅ Contrat trouvé</h4>
+                                <p><strong>N° Police:</strong> ${data.data.NoPolice}</p>
+                                <p><strong>Assuré:</strong> ${data.data.NomAssure}</p>
+                                <p><strong>Valeur:</strong> ${data.data.ValeurAssurance} XAF</p>
+                                <pre>${JSON.stringify(data.data, null, 2)}</pre>
+                            </div>
+                        `;
+                    } else {
+                        resultDiv.innerHTML = `
+                            <div class="error">
+                                <h4>❌ Contrat non trouvé</h4>
+                                <p>Aucun contrat trouvé avec le numéro: ${noPolice}</p>
+                            </div>
+                        `;
+                    }
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h4>❌ Erreur de recherche</h4>
+                            <p>Status: ${response.status}</p>
+                            <p>Message: ${response.statusText}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h4>❌ Erreur de connexion</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testCreateAmendement() {
+            const resultDiv = document.getElementById('create-result');
+            resultDiv.innerHTML = '<p>Test de création en cours...</p>';
+
+            // Données de test pour un amendement
+            const testData = {
+                NoPolice: 'TEST001',
+                motif: 'Test de création d\'amendement',
+                NIU: '123456789',
+                partenaire: '2',
+                Designation: 'Marchandise de test',
+                Nature: 'Test',
+                Conditionnement: 'Carton',
+                ValeurDevise: '100000',
+                Unite: 'XAF',
+                poids: '100',
+                Marque: 'Test Brand',
+                DescriptionConditionnement: 'Carton de 100kg',
+                garantie_id: '1',
+                DateDebut: '2025-01-01',
+                DateFin: '2025-12-31'
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/amendements`, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testData)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h4>✅ Création d'amendement réussie</h4>
+                            <p>Status: ${response.status}</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    const errorData = await response.json();
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h4>❌ Erreur de création</h4>
+                            <p>Status: ${response.status}</p>
+                            <p>Message: ${response.statusText}</p>
+                            <pre>${JSON.stringify(errorData, null, 2)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h4>❌ Erreur de connexion</h4>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html> 

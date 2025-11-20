@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Routes Publiques</title>
+</head>
+<body>
+    <h1>Test des routes publiques</h1>
+    <button onclick="testRoutes()">Tester les routes</button>
+    <div id="results"></div>
+
+    <script>
+        async function testRoutes() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<p>Test en cours...</p>';
+
+            const tests = [
+                {
+                    name: 'GET /api/amendements (liste)',
+                    url: 'http://127.0.0.1:8000/api/amendements',
+                    method: 'GET'
+                },
+                {
+                    name: 'GET /api/contrats/recherche/AMC100001190723',
+                    url: 'http://127.0.0.1:8000/api/contrats/recherche/AMC100001190723',
+                    method: 'GET'
+                }
+            ];
+
+            let resultsHtml = '<h3>Résultats des tests :</h3>';
+
+            for (const test of tests) {
+                try {
+                    const response = await fetch(test.url, {
+                        method: test.method,
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        resultsHtml += `
+                            <div style="margin: 10px 0; padding: 10px; background: #d4edda; border: 1px solid #c3e6cb; border-radius: 4px;">
+                                <h4>✅ ${test.name}</h4>
+                                <p><strong>Status:</strong> ${response.status}</p>
+                                <pre>${JSON.stringify(data, null, 2)}</pre>
+                            </div>
+                        `;
+                    } else {
+                        resultsHtml += `
+                            <div style="margin: 10px 0; padding: 10px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px;">
+                                <h4>❌ ${test.name}</h4>
+                                <p><strong>Status:</strong> ${response.status}</p>
+                                <p><strong>Message:</strong> ${response.statusText}</p>
+                            </div>
+                        `;
+                    }
+                } catch (error) {
+                    resultsHtml += `
+                        <div style="margin: 10px 0; padding: 10px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px;">
+                            <h4>❌ ${test.name}</h4>
+                            <p><strong>Erreur:</strong> ${error.message}</p>
+                        </div>
+                    `;
+                }
+            }
+
+            results.innerHTML = resultsHtml;
+        }
+    </script>
+</body>
+</html> 

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Authentification</title>
+</head>
+<body>
+    <h1>Debug Authentification</h1>
+    <div id="debug-info"></div>
+    
+    <script>
+        // Vérifier le token dans localStorage
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+        
+        const debugInfo = document.getElementById('debug-info');
+        
+        debugInfo.innerHTML = `
+            <h2>État de l'authentification :</h2>
+            <p><strong>Token :</strong> ${token || 'Aucun token trouvé'}</p>
+            <p><strong>User :</strong> ${user || 'Aucun utilisateur trouvé'}</p>
+            <p><strong>Token valide :</strong> ${token && token !== '0' ? 'Oui' : 'Non'}</p>
+        `;
+        
+        // Tester l'API
+        if (token && token !== '0') {
+            fetch('http://127.0.0.1:8000/api/user', {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                debugInfo.innerHTML += `
+                    <p><strong>Test API /user :</strong> ${response.status} ${response.statusText}</p>
+                `;
+                return response.json();
+            })
+            .then(data => {
+                debugInfo.innerHTML += `
+                    <p><strong>Données utilisateur :</strong> ${JSON.stringify(data, null, 2)}</p>
+                `;
+            })
+            .catch(error => {
+                debugInfo.innerHTML += `
+                    <p><strong>Erreur API :</strong> ${error.message}</p>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Recherche Police</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        .search-box { text-align: center; padding: 40px 20px; background: #f8f9fa; border-radius: 10px; margin-bottom: 20px; }
+        .search-input { padding: 15px; font-size: 18px; width: 300px; border: 2px solid #ddd; border-radius: 5px; margin-right: 10px; }
+        .search-btn { padding: 15px 25px; font-size: 18px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .search-btn:hover { background: #0056b3; }
+        .search-btn:disabled { background: #6c757d; cursor: not-allowed; }
+        .result { margin-top: 20px; padding: 20px; border-radius: 5px; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .loading { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+        .spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid #3498db; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center; color: #333;">🔍 Test de Recherche de Police</h1>
+        
+        <div class="search-box">
+            <h3>Rechercher un contrat</h3>
+            <p>Entrez le numéro de police pour commencer la création de l'amendement</p>
+            
+            <div style="margin: 20px 0;">
+                <input type="text" id="policeInput" class="search-input" placeholder="Ex: POL001, CON2025001..." />
+                <button onclick="searchContrat()" id="searchBtn" class="search-btn">
+                    <span id="searchText">Rechercher</span>
+                    <span id="searchSpinner" class="spinner" style="display: none;"></span>
+                </button>
+            </div>
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000';
+
+        async function searchContrat() {
+            const policeInput = document.getElementById('policeInput');
+            const searchBtn = document.getElementById('searchBtn');
+            const searchText = document.getElementById('searchText');
+            const searchSpinner = document.getElementById('searchSpinner');
+            const resultDiv = document.getElementById('result');
+            
+            const noPolice = policeInput.value.trim();
+            
+            if (!noPolice) {
+                alert('Veuillez entrer un numéro de police');
+                return;
+            }
+            
+            // Afficher le chargement
+            searchBtn.disabled = true;
+            searchText.style.display = 'none';
+            searchSpinner.style.display = 'inline-block';
+            
+            resultDiv.innerHTML = `
+                <div class="result loading">
+                    <h4>🔍 Recherche en cours...</h4>
+                    <p>Recherche du contrat avec le numéro de police: <strong>${noPolice}</strong></p>
+                </div>
+            `;
+
+            try {
+                const response = await fetch(`${API_BASE}/contrats/recherche/${noPolice}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success && data.data) {
+                        const contrat = data.data;
+                        resultDiv.innerHTML = `
+                            <div class="result success">
+                                <h4>✅ Contrat trouvé !</h4>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                                    <div>
+                                        <p><strong>N° Police:</strong> ${contrat.NoPolice}</p>
+                                        <p><strong>Assuré:</strong> ${contrat.NomAssure}</p>
+                                        <p><strong>NIU:</strong> ${contrat.NIUAssure}</p>
+                                        <p><strong>Valeur:</strong> ${contrat.ValeurAssurance} XAF</p>
+                                    </div>
+                                    <div>
+                                        <p><strong>Date début:</strong> ${contrat.DateDebut || 'Non spécifiée'}</p>
+                                        <p><strong>Date fin:</strong> ${contrat.DateFin || 'Non spécifiée'}</p>
+                                        <p><strong>Statut:</strong> ${contrat.statut?.nomStatut || 'Non spécifié'}</p>
+                                    </div>
+                                </div>
+                                <hr style="margin: 15px 0;">
+                                <p><strong>Prochaine étape:</strong> Le formulaire d'amendement sera maintenant affiché avec toutes ces informations pré-remplies.</p>
+                            </div>
+                        `;
+                    } else {
+                        resultDiv.innerHTML = `
+                            <div class="result error">
+                                <h4>❌ Contrat non trouvé</h4>
+                                <p>Aucun contrat trouvé avec le numéro de police: <strong>${noPolice}</strong></p>
+                                <p><strong>Vérifiez:</strong></p>
+                                <ul>
+                                    <li>L'orthographe du numéro de police</li>
+                                    <li>Que le contrat existe bien dans la base de données</li>
+                                    <li>Que vous avez les droits d'accès à ce contrat</li>
+                                </ul>
+                            </div>
+                        `;
+                    }
+                } else {
+                    const errorData = await response.json().catch(() => ({}));
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+                            <h4>❌ Erreur de recherche</h4>
+                            <p><strong>Status:</strong> ${response.status}</p>
+                            <p><strong>Message:</strong> ${response.statusText}</p>
+                            ${errorData.message ? `<p><strong>Détails:</strong> ${errorData.message}</p>` : ''}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <h4>❌ Erreur de connexion</h4>
+                        <p><strong>Erreur:</strong> ${error.message}</p>
+                        <p><strong>Vérifiez:</strong></p>
+                        <ul>
+                            <li>Que votre API Laravel est démarrée (php artisan serve)</li>
+                            <li>Que l'URL ${API_BASE} est accessible</li>
+                            <li>Que la route /contrats/recherche/{noPolice} existe</li>
+                        </ul>
+                    </div>
+                `;
+            } finally {
+                // Restaurer le bouton
+                searchBtn.disabled = false;
+                searchText.style.display = 'inline';
+                searchSpinner.style.display = 'none';
+            }
+        }
+
+        // Permettre la recherche avec la touche Entrée
+        document.getElementById('policeInput').addEventListener('keyup', function(event) {
+            if (event.key === 'Enter') {
+                searchContrat();
+            }
+        });
+    </script>
+</body>
+</html> 

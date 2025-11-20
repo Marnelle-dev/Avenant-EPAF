@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Final - Création d'Amendement</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 15px; margin: 5px; cursor: pointer; }
+        input { padding: 8px; margin: 5px; width: 200px; }
+        .result { margin: 10px 0; padding: 10px; background-color: #f8f9fa; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test Final - Création d'Amendement</h1>
+    
+    <div class="test-section info">
+        <h3>📋 Instructions de test</h3>
+        <p>1. Assurez-vous que l'API Laravel est démarrée sur <code>http://127.0.0.1:8000</code></p>
+        <p>2. Assurez-vous que le frontend Vue.js est démarré sur <code>http://localhost:5173</code></p>
+        <p>3. Testez d'abord la recherche de contrat, puis la création d'amendement</p>
+    </div>
+
+    <div class="test-section">
+        <h3>🔍 Test 1: Recherche de Contrat</h3>
+        <input type="text" id="noPolice" placeholder="Numéro de police (ex: POL001)" value="POL001">
+        <button onclick="testRechercheContrat()">Rechercher le contrat</button>
+        <div id="resultRecherche" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>📝 Test 2: Vérification des Relations</h3>
+        <button onclick="verifierRelations()">Vérifier les relations du contrat</button>
+        <div id="resultRelations" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🛡️ Test 3: Chargement des Garanties</h3>
+        <button onclick="testGaranties()">Charger les garanties</button>
+        <div id="resultGaranties" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>🤝 Test 4: Chargement des Partenaires</h3>
+        <button onclick="testPartenaires()">Charger les partenaires</button>
+        <div id="resultPartenaires" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>✅ Test 5: Test Complet Frontend</h3>
+        <p>Ouvrez le frontend et testez la création d'amendement :</p>
+        <a href="http://localhost:5173/amendements/create" target="_blank" style="color: #007bff; text-decoration: none;">
+            🚀 Ouvrir le formulaire de création d'amendement
+        </a>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000/api';
+        
+        // Token d'authentification (à remplacer par un vrai token)
+        const AUTH_TOKEN = 'YOUR_AUTH_TOKEN_HERE';
+
+        async function testRechercheContrat() {
+            const noPolice = document.getElementById('noPolice').value;
+            const resultDiv = document.getElementById('resultRecherche');
+            
+            if (!noPolice) {
+                resultDiv.innerHTML = '<span style="color: red;">❌ Veuillez saisir un numéro de police</span>';
+                return;
+            }
+
+            try {
+                resultDiv.innerHTML = '🔄 Recherche en cours...';
+                
+                const response = await fetch(`${API_BASE}/amendements/rechercher-contrat/${noPolice}`, {
+                    headers: {
+                        'Authorization': `Bearer ${AUTH_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <span style="color: green;">✅ Contrat trouvé !</span><br>
+                        <strong>Numéro de police:</strong> ${data.contrat.NoPolice}<br>
+                        <strong>Assuré:</strong> ${data.contrat.NomAssure}<br>
+                        <strong>NIU:</strong> ${data.contrat.NIUAssure}<br>
+                        <strong>Partenaire:</strong> ${data.contrat.partenaire ? data.contrat.partenaire.nomPartenaire : 'Non défini'}<br>
+                        <strong>Garantie:</strong> ${data.contrat.garantie ? data.contrat.garantie.nomGarantie : 'Non définie'}<br>
+                        <strong>Date début:</strong> ${data.contrat.DateDebut}<br>
+                        <strong>Date fin:</strong> ${data.contrat.DateFin}<br>
+                        <strong>Valeur assurance:</strong> ${data.contrat.ValeurAssurance}<br>
+                        <strong>Marchandises:</strong> ${data.contrat.marchandises ? data.contrat.marchandises.length : 0}
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<span style="color: red;">❌ ${data.message}</span>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span style="color: red;">❌ Erreur: ${error.message}</span>`;
+            }
+        }
+
+        async function verifierRelations() {
+            const resultDiv = document.getElementById('resultRelations');
+            resultDiv.innerHTML = '🔄 Vérification des relations...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/contrats`, {
+                    headers: {
+                        'Authorization': `Bearer ${AUTH_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.data && data.data.length > 0) {
+                    const contrat = data.data[0];
+                    resultDiv.innerHTML = `
+                        <span style="color: green;">✅ Relations vérifiées</span><br>
+                        <strong>Contrat ID:</strong> ${contrat.id}<br>
+                        <strong>Partenaire ID:</strong> ${contrat.partenaire_id}<br>
+                        <strong>Garantie ID:</strong> ${contrat.garantie_id}<br>
+                        <strong>Assuré ID:</strong> ${contrat.assure_id}<br>
+                        <strong>Relations disponibles:</strong> partenaire, garantie, assure, marchandises
+                    `;
+                } else {
+                    resultDiv.innerHTML = '<span style="color: orange;">⚠️ Aucun contrat trouvé pour vérifier les relations</span>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span style="color: red;">❌ Erreur: ${error.message}</span>`;
+            }
+        }
+
+        async function testGaranties() {
+            const resultDiv = document.getElementById('resultGaranties');
+            resultDiv.innerHTML = '🔄 Chargement des garanties...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/garanties`, {
+                    headers: {
+                        'Authorization': `Bearer ${AUTH_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.data && data.data.length > 0) {
+                    const garantiesList = data.data.map(g => `${g.nomGarantie} (ID: ${g.id})`).join('<br>');
+                    resultDiv.innerHTML = `
+                        <span style="color: green;">✅ Garanties chargées (${data.data.length})</span><br>
+                        ${garantiesList}
+                    `;
+                } else {
+                    resultDiv.innerHTML = '<span style="color: orange;">⚠️ Aucune garantie trouvée</span>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span style="color: red;">❌ Erreur: ${error.message}</span>`;
+            }
+        }
+
+        async function testPartenaires() {
+            const resultDiv = document.getElementById('resultPartenaires');
+            resultDiv.innerHTML = '🔄 Chargement des partenaires...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/partenaires`, {
+                    headers: {
+                        'Authorization': `Bearer ${AUTH_TOKEN}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+                
+                if (data.data && data.data.length > 0) {
+                    const partenairesList = data.data.map(p => `${p.nomPartenaire} (ID: ${p.id})`).join('<br>');
+                    resultDiv.innerHTML = `
+                        <span style="color: green;">✅ Partenaires chargés (${data.data.length})</span><br>
+                        ${partenairesList}
+                    `;
+                } else {
+                    resultDiv.innerHTML = '<span style="color: orange;">⚠️ Aucun partenaire trouvé</span>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<span style="color: red;">❌ Erreur: ${error.message}</span>`;
+            }
+        }
+
+        // Instructions pour l'utilisateur
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🧪 Tests d\'amendement chargés');
+            console.log('📋 Assurez-vous de remplacer YOUR_AUTH_TOKEN_HERE par un vrai token d\'authentification');
+        });
+    </script>
+</body>
+</html> 

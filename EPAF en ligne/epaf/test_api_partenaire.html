@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test API Partenaires</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test API Partenaires</h1>
+    
+    <div class="test-section">
+        <h3>1. Test Endpoint Principal</h3>
+        <button onclick="testPartenairesPrincipal()">Tester /api/partenaires</button>
+        <div id="result1"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>2. Test Nouvel Endpoint Amendements</h3>
+        <button onclick="testPartenairesAmendements()">Tester /api/partenaires-amendements</button>
+        <div id="result2"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>3. Test Endpoint de Test</h3>
+        <button onclick="testPartenairesTest()">Tester /api/test/partenaires</button>
+        <div id="result3"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000';
+        
+        async function testAPI(endpoint, resultId) {
+            const resultDiv = document.getElementById(resultId);
+            resultDiv.innerHTML = '<p>🔄 Test en cours...</p>';
+            
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h4>✅ Succès (${response.status})</h4>
+                            <p><strong>Endpoint:</strong> ${endpoint}</p>
+                            <p><strong>Nombre de partenaires:</strong> ${data.data ? data.data.length : 'N/A'}</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h4>❌ Erreur (${response.status})</h4>
+                            <p><strong>Endpoint:</strong> ${endpoint}</p>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h4>❌ Erreur de connexion</h4>
+                        <p><strong>Endpoint:</strong> ${endpoint}</p>
+                        <p><strong>Erreur:</strong> ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+        
+        function testPartenairesPrincipal() {
+            testAPI('/api/partenaires', 'result1');
+        }
+        
+        function testPartenairesAmendements() {
+            testAPI('/api/partenaires-amendements', 'result2');
+        }
+        
+        function testPartenairesTest() {
+            testAPI('/api/test/partenaires', 'result3');
+        }
+    </script>
+</body>
+</html> 

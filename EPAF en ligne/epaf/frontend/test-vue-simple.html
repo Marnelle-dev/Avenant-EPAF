@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Vue Simple</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-container { max-width: 600px; margin: 0 auto; padding: 20px; border: 2px solid #007bff; border-radius: 10px; }
+        .success { color: #155724; background: #d4edda; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .error { color: #721c24; background: #f8d7da; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .info { color: #0c5460; background: #d1ecf1; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        input { padding: 8px; margin: 5px; border: 1px solid #ddd; border-radius: 4px; width: 200px; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Test Vue.js Simple</h1>
+        
+        <div id="app">
+            <div class="info">
+                <h3>Test de base de Vue.js</h3>
+                <p>Si vous voyez ce message, Vue ne s'est pas monté correctement.</p>
+            </div>
+            
+            <div v-if="vueMounted" class="success">
+                <h3>✅ Vue.js fonctionne !</h3>
+                <p>L'application Vue s'est montée avec succès.</p>
+            </div>
+            
+            <div class="info">
+                <h4>Test de réactivité</h4>
+                <input v-model="message" placeholder="Tapez quelque chose...">
+                <p><strong>Message:</strong> {{ message }}</p>
+                <p><strong>Compteur:</strong> {{ counter }}</p>
+                <button @click="increment">Incrémenter</button>
+                <button @click="reset">Reset</button>
+            </div>
+            
+            <div class="info">
+                <h4>Test de composant</h4>
+                <test-component :title="componentTitle"></test-component>
+            </div>
+            
+            <div class="info">
+                <h4>Test de routeur</h4>
+                <p>Route actuelle: {{ currentRoute }}</p>
+                <button @click="changeRoute">Changer de route</button>
+            </div>
+        </div>
+        
+        <div class="info" style="margin-top: 20px;">
+            <h4>Instructions de diagnostic</h4>
+            <ol>
+                <li>Si vous voyez "Vue.js fonctionne !", le problème n'est pas avec Vue</li>
+                <li>Si vous voyez "Vue ne s'est pas monté", le problème est avec le montage</li>
+                <li>Vérifiez la console du navigateur (F12) pour les erreurs</li>
+                <li>Assurez-vous que le serveur de développement est démarré</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Composant de test
+        const TestComponent = {
+            props: ['title'],
+            template: `
+                <div style="border: 1px solid #28a745; padding: 15px; border-radius: 5px; margin: 10px 0;">
+                    <h5>🎯 Composant de test</h5>
+                    <p><strong>Titre:</strong> {{ title }}</p>
+                    <p><strong>Timestamp:</strong> {{ timestamp }}</p>
+                </div>
+            `,
+            data() {
+                return {
+                    timestamp: new Date().toLocaleString()
+                }
+            }
+        };
+
+        // Application Vue
+        const { createApp, ref, onMounted } = Vue;
+        
+        createApp({
+            components: {
+                'test-component': TestComponent
+            },
+            setup() {
+                const message = ref('Hello Vue!');
+                const counter = ref(0);
+                const vueMounted = ref(false);
+                const componentTitle = ref('Test de composant');
+                const currentRoute = ref('/home');
+                
+                onMounted(() => {
+                    vueMounted.value = true;
+                    console.log('Vue app montée avec succès!');
+                });
+                
+                const increment = () => {
+                    counter.value++;
+                };
+                
+                const reset = () => {
+                    counter.value = 0;
+                    message.value = 'Hello Vue!';
+                };
+                
+                const changeRoute = () => {
+                    const routes = ['/home', '/about', '/contact', '/amendements'];
+                    const randomRoute = routes[Math.floor(Math.random() * routes.length)];
+                    currentRoute.value = randomRoute;
+                };
+                
+                return {
+                    message,
+                    counter,
+                    vueMounted,
+                    componentTitle,
+                    currentRoute,
+                    increment,
+                    reset,
+                    changeRoute
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html> 
